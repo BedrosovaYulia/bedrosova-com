@@ -1,0 +1,5 @@
+# macOS
+.DS_Store
+
+# Local service scripts and preview helpers (не часть сайта)
+.local/
