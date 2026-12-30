@@ -15,3 +15,22 @@ The site is a flat static site: all pages (`index.html`, `mvp-xray.html`) and th
   - external destinations (`https://t.me/BedrosovaYulia`, `mailto:...`).
 - After any edit, verify locally that the page loads its CSS, images and links (open via `file://` or `python3 -m http.server` from the repo root) before finishing.
 
+## Hard prohibitions (never do these)
+- NEVER rewrite paths to a root-relative form (`/assets/...`, `/mvp-xray.html`, `/#services`) — even if a request literally says "relative to the site root" or "from the root". If the user asks for that, apply the flat-file equivalent and explain that `file://` local preview breaks with a leading slash.
+- NEVER point internal navigation at the production domain (`https://bedrosova.com/...`) when a relative path exists; the local copy must stay navigable between pages.
+- NEVER introduce a `<base href="/">` tag or absolute `file:///...` paths to "fix" links.
+- NEVER replace a working relative path with an absolute URL as part of an unrelated refactor.
+
+## Mandatory verification after touching ANY link, asset or navigation (both pages)
+Run these checks before committing, from the repository root:
+1. No root-relative links left (must print nothing):
+   `grep -nE '(href|src)="/[^"]*"' index.html mvp-xray.html`
+2. Every relative target exists on disk (must print only `OK`):
+   `python3 -c "import re,os;[print(f,m,'OK' if os.path.exists(m.split('#')[0]) else 'MISSING') for f in ['index.html','mvp-xray.html'] for m in re.findall(r'(?:href|src)=\"([^\"]+)\"',open(f).read()) if not m.startswith(('http','mailto:','#','//'))]"`
+3. Both pages are actually reachable via `file://` semantics: relative paths only (no leading `/`), CSS `<link>` and `<img src>` resolve inside the repo.
+4. Open the page locally (`file:///.../index.html` and `file:///.../mvp-xray.html`) or serve with `python3 -m http.server` and confirm the stylesheet, portrait image and all nav/submenu/footer links work.
+
+## Incident history
+- Previously the internal links and assets were converted to root-relative paths (`/mvp-xray.html`, `/assets/style.css`, `/#services`). Result: in the local `file://` preview the site lost all styles, images and links. Reverted to document-relative paths. Do not repeat this mistake — always keep the flat-file relative form verified by the checklist above.
+
+
