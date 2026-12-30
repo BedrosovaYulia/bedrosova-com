@@ -1,13 +1,17 @@
-# Root-relative Links Rule
+# Links Rule: Document-relative Paths (NOT root-relative)
 
-- Every internal link, asset reference and navigation target added to the site MUST use a **root-relative path** (beginning with `/`), never a path relative to the current HTML file and never a hard-coded absolute domain URL.
-  - Correct: `/mvp-xray.html`, `/assets/style.css`, `/assets/hero-portrait-temporary.png`, `/#services`, `/#home`
-  - Incorrect: `mvp-xray.html`, `index.html#services`, `assets/style.css`, `https://bedrosova.com/#services`
-- The site is served from the domain root (`bedrosova.com` via GitHub Pages + `CNAME`), so `/` always points to `index.html`.
-- Same-page anchors (`#home`, `#contact`, `#services` on the page that owns the section) stay as plain hash links without a leading path: `#contact`.
-- Links to a section of another page use the root form of that page plus the hash: `/#services`, `/#about`, `/#home`.
-- Absolute URLs remain only where the web standard requires a full URL:
-  - `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`, `hreflang` alternates and other meta content;
+## Why
+The site is a flat static site: all pages (`index.html`, `mvp-xray.html`) and the `assets/` folder live in the repository root. The user previews it locally by opening the HTML files directly (`file://` / VS Code preview). Root-relative paths such as `/assets/style.css` or `/mvp-xray.html` resolve to the filesystem root under `file://` and break all styles, images and links locally — so they are FORBIDDEN.
+
+## Rules
+- Every internal link, asset reference and navigation target MUST be a **document-relative path** (no leading `/`), and MUST work both locally via `file://` and on GitHub Pages.
+  - Correct: `mvp-xray.html`, `assets/style.css`, `assets/hero-portrait-temporary.png`, `index.html#services`
+  - Wrong: `/mvp-xray.html`, `/assets/style.css`, `assets/...` with leading slash, `https://bedrosova.com/#services`
+- Same-page anchors stay plain hash links: `#home`, `#contact`, `#services` (on the page that owns the section).
+- Links to a section of another page use that file plus the hash: `index.html#services`, `index.html#about`, `index.html#home`.
+- Static assets (`<link rel="stylesheet">`, `<img src>`, future scripts/fonts) use relative paths: `assets/style.css`, `assets/hero-portrait-temporary.png`.
+- Absolute URLs remain only where unavoidable:
+  - meta/link tags that require full URLs: `<link rel="canonical">`, `og:url`, `og:image`, `twitter:image`, `hreflang` alternates;
   - external destinations (`https://t.me/BedrosovaYulia`, `mailto:...`).
-- Static assets (`<link rel="stylesheet">`, `<img src>`, future scripts/fonts) also use root-relative paths: `/assets/style.css`, `/assets/hero-portrait-temporary.png`.
-- When editing existing links, convert any remaining relative paths (`index.html#...`, `assets/...`, `mvp-xray.html`) to their root-relative equivalents in the same pass.
+- After any edit, verify locally that the page loads its CSS, images and links (open via `file://` or `python3 -m http.server` from the repo root) before finishing.
+
